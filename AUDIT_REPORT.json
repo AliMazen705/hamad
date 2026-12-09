@@ -1,0 +1,272 @@
+{
+  "auditDate": "2025-01-27",
+  "nextjsVersion": "15.2.4",
+  "reactVersion": "19",
+  "totalIssues": 28,
+  "issues": [
+    {
+      "severity": "critical",
+      "file": "next.config.mjs:10",
+      "issue": "Image optimization disabled - all images are unoptimized",
+      "explanation": "Setting `images.unoptimized: true` disables Next.js Image Optimization, causing larger bundle sizes, slower page loads, and poor Core Web Vitals (LCP > 2.5s). This significantly impacts performance and SEO.",
+      "solution": "Remove `images.unoptimized: true` and use Next.js Image component with proper optimization:\n\n```typescript\nconst nextConfig = {\n  eslint: {\n    ignoreDuringBuilds: true,\n  },\n  typescript: {\n    ignoreBuildErrors: true,\n  },\n  // Remove images.unoptimized\n  images: {\n    formats: ['image/avif', 'image/webp'],\n    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],\n    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],\n  },\n}\n```\n\nThen replace all `<img>` tags with Next.js `<Image>` component.",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "critical",
+      "file": "next.config.mjs:4-7",
+      "issue": "TypeScript and ESLint errors ignored during builds",
+      "explanation": "Ignoring build errors masks critical type safety issues and code quality problems that could lead to runtime errors, security vulnerabilities, and maintenance difficulties in production.",
+      "solution": "Remove error suppression and fix actual issues:\n\n```typescript\nconst nextConfig = {\n  // Remove eslint.ignoreDuringBuilds\n  // Remove typescript.ignoreBuildErrors\n  images: {\n    formats: ['image/avif', 'image/webp'],\n  },\n}\n```\n\nRun `npm run lint` and `npx tsc --noEmit` to identify and fix issues.",
+      "category": "Critical Errors & Security Vulnerabilities"
+    },
+    {
+      "severity": "high",
+      "file": "app/page.tsx:1",
+      "issue": "Entire page component marked as client component unnecessarily",
+      "explanation": "The root page component is marked with 'use client', forcing all child components to be client-side rendered. This increases JavaScript bundle size, delays initial page load, and prevents leveraging React 19 Server Components benefits. Most sections (About, Philosophy, Services, Accreditations, Team) don't require client-side interactivity.",
+      "solution": "Convert page.tsx to Server Component and only mark interactive components as client:\n\n```typescript\n// app/page.tsx - Remove 'use client'\nimport { StickyHeader } from '@/components/sticky-header'\nimport { HeroSection } from '@/components/sections/hero-section'\n// ... other imports\n\nexport default function Home() {\n  return (\n    <div className=\"min-h-screen bg-background\">\n      <StickyHeader />\n      <main>\n        <HeroSection />\n        <AboutSection />\n        {/* ... */}\n      </main>\n      <Footer />\n    </div>\n  )\n}\n```\n\nOnly components requiring interactivity (StickyHeader, ContactSection) should be client components.",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "high",
+      "file": "components/sticky-header.tsx:48",
+      "issue": "Missing dependency array in useEffect hook",
+      "explanation": "useEffect at line 29-50 has an empty dependency array but references `navLinks` which is defined in component scope. This violates React Hook rules and can cause stale closures. The effect should re-run when navLinks change.",
+      "solution": "Add proper dependencies or memoize navLinks:\n\n```typescript\nimport { useMemo } from 'react'\n\nconst navLinks = useMemo(() => [\n  { id: 'home', label: t.nav.home },\n  { id: 'about', label: t.nav.about },\n  // ...\n], [t.nav])\n\nuseEffect(() => {\n  const handleScroll = () => {\n    setIsScrolled(window.scrollY > 20)\n    const sections = navLinks.map((link) => link.id)\n    // ... rest of logic\n  }\n  window.addEventListener('scroll', handleScroll)\n  return () => window.removeEventListener('scroll', handleScroll)\n}, [navLinks]) // Add dependency\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "high",
+      "file": "components/sections/contact-section.tsx:30",
+      "issue": "Console.log in production code - form submission not implemented",
+      "explanation": "Console.log statements expose sensitive data and should not be in production. The form submission handler only logs data without actually submitting to an API endpoint, creating a broken user experience.",
+      "solution": "Implement proper form submission with Server Action:\n\n```typescript\n// app/actions/contact.ts\n'use server'\n\nimport { z } from 'zod'\n\nconst contactSchema = z.object({\n  name: z.string().min(2),\n  email: z.string().email(),\n  phone: z.string().min(10),\n  message: z.string().min(10),\n})\n\nexport async function submitContactForm(formData: FormData) {\n  const validated = contactSchema.parse({\n    name: formData.get('name'),\n    email: formData.get('email'),\n    phone: formData.get('phone'),\n    message: formData.get('message'),\n  })\n  \n  // Send email or save to database\n  // Return success/error\n}\n\n// components/sections/contact-section.tsx\nimport { submitContactForm } from '@/app/actions/contact'\n\nconst handleSubmit = async (e: React.FormEvent) => {\n  e.preventDefault()\n  const formData = new FormData(e.currentTarget)\n  await submitContactForm(formData)\n}\n```",
+      "category": "Critical Errors & Security Vulnerabilities"
+    },
+    {
+      "severity": "high",
+      "file": "components/footer.tsx:16-23",
+      "issue": "Using Next.js Image component but images are unoptimized in config",
+      "explanation": "Footer uses Next.js Image component, but next.config.mjs has `images.unoptimized: true`, making the Image component ineffective. This creates confusion and doesn't provide optimization benefits.",
+      "solution": "Fix next.config.mjs (see issue #1) and ensure Image component is used correctly:\n\n```typescript\nimport Image from 'next/image'\n\n<Image\n  src=\"/full-logo-gold.svg\"\n  alt=\"Hammad Al-Shammari Law Firm\"\n  width={200}\n  height={80}\n  priority // Add for above-fold images\n  className=\"h-auto w-auto\"\n/>\n```",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "high",
+      "file": "components/sections/hero-section.tsx:17",
+      "issue": "Using img tag instead of Next.js Image component",
+      "explanation": "Hero section uses native `<img>` tag instead of Next.js `<Image>` component. This prevents automatic optimization, lazy loading, and responsive image generation, negatively impacting LCP.",
+      "solution": "Replace with Next.js Image component:\n\n```typescript\nimport Image from 'next/image'\n\n<div className=\"mb-8 flex h-32 w-32 items-center justify-center rounded-full bg-gold/10 ring-2 ring-gold/30 animate-glow\">\n  <Image\n    src=\"/logo-icon-gold.svg\"\n    alt=\"Law Firm Icon\"\n    width={80}\n    height={80}\n    priority // Critical for LCP\n    className=\"h-20 w-20 drop-shadow-gold\"\n  />\n</div>\n```",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "high",
+      "file": "components/sticky-header.tsx:99-103,160-164",
+      "issue": "Using img tags instead of Next.js Image component",
+      "explanation": "Multiple img tags in header prevent image optimization and impact performance. Header images are above the fold and critical for LCP.",
+      "solution": "Replace all img tags with Next.js Image:\n\n```typescript\nimport Image from 'next/image'\n\n<Image\n  src={iconLogo || \"/placeholder.svg\"}\n  alt=\"Hammad Al-Shammari Law Firm\"\n  width={40}\n  height={40}\n  priority\n  className=\"h-10 w-10 shrink-0\"\n/>\n```",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "medium",
+      "file": "app/layout.tsx:20-24",
+      "issue": "Static metadata - missing dynamic metadata and Open Graph tags",
+      "explanation": "Metadata is static and doesn't leverage Next.js 15's async metadata API. Missing Open Graph, Twitter Cards, and other SEO metadata reduces social sharing effectiveness and SEO performance.",
+      "solution": "Implement comprehensive metadata:\n\n```typescript\nimport type { Metadata } from 'next'\n\nexport const metadata: Metadata = {\n  title: {\n    default: 'Hammad Al-Shammari Law Firm',\n    template: '%s | Hammad Al-Shammari Law Firm',\n  },\n  description: 'Excellence in legal representation',\n  keywords: ['law firm', 'legal services', 'Saudi Arabia'],\n  authors: [{ name: 'Hammad Al-Shammari Law Firm' }],\n  openGraph: {\n    type: 'website',\n    locale: 'en_US',\n    url: 'https://www.hammad-law.com',\n    siteName: 'Hammad Al-Shammari Law Firm',\n    title: 'Hammad Al-Shammari Law Firm',\n    description: 'Excellence in legal representation',\n    images: [{\n      url: '/full-logo-gold.svg',\n      width: 1200,\n      height: 630,\n    }],\n  },\n  twitter: {\n    card: 'summary_large_image',\n    title: 'Hammad Al-Shammari Law Firm',\n    description: 'Excellence in legal representation',\n  },\n  robots: {\n    index: true,\n    follow: true,\n  },\n}\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "medium",
+      "file": "app/layout.tsx:32",
+      "issue": "Hardcoded lang and dir attributes - should be dynamic based on language",
+      "explanation": "HTML lang and dir are hardcoded to 'en' and 'ltr', but the app supports Arabic (RTL) and Chinese. This causes accessibility issues and incorrect language detection by screen readers and search engines.",
+      "solution": "Make lang and dir dynamic based on language context:\n\n```typescript\n// Use Next.js 15 dynamicIO or middleware for language detection\n// Or use cookies/headers\nimport { cookies } from 'next/headers'\n\nexport default async function RootLayout({ children }) {\n  const cookieStore = await cookies()\n  const language = cookieStore.get('language')?.value || 'en'\n  const isRTL = language === 'ar'\n  \n  return (\n    <html lang={language} dir={isRTL ? 'rtl' : 'ltr'} suppressHydrationWarning>\n      <body className={`font-sans ${inter.variable} ${cairo.variable}`}>\n        <LanguageProvider>\n          <Suspense fallback={null}>{children}</Suspense>\n        </LanguageProvider>\n      </body>\n    </html>\n  )\n}\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "medium",
+      "file": "app/layout.tsx:35",
+      "issue": "Suspense fallback is null - should provide loading state",
+      "explanation": "Suspense boundary with `fallback={null}` provides no visual feedback during loading, creating poor UX. Users see blank screens during data fetching.",
+      "solution": "Provide meaningful loading fallback:\n\n```typescript\n<Suspense fallback={\n  <div className=\"flex min-h-screen items-center justify-center\">\n    <div className=\"animate-spin rounded-full h-12 w-12 border-b-2 border-gold\" />\n  </div>\n}>\n  {children}\n</Suspense>\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "medium",
+      "file": "components/theme-toggle.tsx:8-21",
+      "issue": "Custom theme implementation instead of using next-themes ThemeProvider",
+      "explanation": "ThemeToggle implements custom theme logic with localStorage, but ThemeProvider from next-themes is imported but not used in layout. This creates inconsistency and potential hydration mismatches. next-themes handles SSR properly.",
+      "solution": "Use next-themes properly:\n\n```typescript\n// app/layout.tsx\nimport { ThemeProvider } from '@/components/theme-provider'\n\n<ThemeProvider attribute=\"class\" defaultTheme=\"light\" enableSystem>\n  <LanguageProvider>\n    {children}\n  </LanguageProvider>\n</ThemeProvider>\n\n// components/theme-toggle.tsx\n'use client'\nimport { useTheme } from 'next-themes'\n\nexport function ThemeToggle() {\n  const { theme, setTheme, resolvedTheme } = useTheme()\n  const [mounted, setMounted] = useState(false)\n  \n  useEffect(() => setMounted(true), [])\n  \n  if (!mounted) return <Button disabled>...</Button>\n  \n  return (\n    <Button onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>\n      {/* ... */}\n    </Button>\n  )\n}\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "medium",
+      "file": "components/sections/team-section.tsx:14",
+      "issue": "Using 'any' type instead of proper TypeScript types",
+      "explanation": "Type safety is compromised by using `any` type for team members. This prevents TypeScript from catching errors and reduces code maintainability.",
+      "solution": "Define proper types:\n\n```typescript\n// lib/types.ts\ntype TeamMember = {\n  name: string\n  title: string\n  bio: string\n}\n\n// components/sections/team-section.tsx\n{t.team.members.map((member: TeamMember, i: number) => (\n  // ...\n))}\n\n// Or better, type the translations:\n// lib/translations.ts - add proper return types\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "medium",
+      "file": "components/sections/contact-section.tsx:28-32",
+      "issue": "Form submission handler has no error handling or loading state",
+      "explanation": "Form submission lacks error handling, loading states, and user feedback. Users won't know if submission succeeded or failed, creating poor UX.",
+      "solution": "Add proper form handling with React 19 useActionState:\n\n```typescript\n'use client'\nimport { useActionState } from 'react'\nimport { submitContactForm } from '@/app/actions/contact'\n\nconst initialState = { message: '', error: '' }\n\nfunction ContactForm() {\n  const [state, formAction, isPending] = useActionState(submitContactForm, initialState)\n  \n  return (\n    <form action={formAction}>\n      {/* form fields */}\n      {state.error && <div className=\"text-red-500\">{state.error}</div>}\n      {state.message && <div className=\"text-green-500\">{state.message}</div>}\n      <Button type=\"submit\" disabled={isPending}>\n        {isPending ? 'Sending...' : 'Send Message'}\n      </Button>\n    </form>\n  )\n}\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "medium",
+      "file": "app/page.tsx",
+      "issue": "Missing error boundary for page-level error handling",
+      "explanation": "No error boundary wraps the page component. If any child component throws an error, the entire page crashes instead of showing a graceful error UI. React 19 has improved error handling patterns.",
+      "solution": "Add error boundary:\n\n```typescript\n// app/error.tsx\n'use client'\n\nexport default function Error({\n  error,\n  reset,\n}: {\n  error: Error & { digest?: string }\n  reset: () => void\n}) {\n  return (\n    <div className=\"flex min-h-screen flex-col items-center justify-center\">\n      <h2>Something went wrong!</h2>\n      <button onClick={reset}>Try again</button>\n    </div>\n  )\n}\n\n// app/global-error.tsx for root layout errors\n```",
+      "category": "Architectural & Maintainability Concerns"
+    },
+    {
+      "severity": "medium",
+      "file": "app/page.tsx",
+      "issue": "Missing loading.tsx for page-level loading states",
+      "explanation": "No loading.tsx file exists for the page route. Next.js 15 App Router supports automatic loading UI, but it's not implemented, causing poor UX during navigation.",
+      "solution": "Create loading.tsx:\n\n```typescript\n// app/loading.tsx\nexport default function Loading() {\n  return (\n    <div className=\"flex min-h-screen items-center justify-center\">\n      <div className=\"animate-spin rounded-full h-12 w-12 border-b-2 border-gold\" />\n    </div>\n  )\n}\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "medium",
+      "file": "next.config.mjs",
+      "issue": "Missing Turbopack configuration and optimizations",
+      "explanation": "No turbo.json or Turbopack-specific optimizations configured. Next.js 15.2.4 supports Turbopack for faster builds and better performance, but it's not configured.",
+      "solution": "Add Turbopack configuration:\n\n```typescript\n// next.config.mjs\nconst nextConfig = {\n  // Enable Turbopack in dev\n  experimental: {\n    turbo: {\n      rules: {\n        '*.svg': {\n          loaders: ['@svgr/webpack'],\n          as: '*.js',\n        },\n      },\n    },\n  },\n}\n\n// turbo.json (optional for monorepo)\n{\n  \"$schema\": \"https://turbo.build/schema.json\",\n  \"pipeline\": {\n    \"build\": {\n      \"dependsOn\": [\"^build\"],\n      \"outputs\": [\".next/**\"]\n    }\n  }\n}\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "medium",
+      "file": "components/sticky-header.tsx:50",
+      "issue": "useEffect dependency array missing navLinks dependency",
+      "explanation": "The scroll handler useEffect references navLinks but doesn't include it in dependencies. This can cause stale closures and incorrect behavior if navLinks changes.",
+      "solution": "Add navLinks to dependency array or use useMemo:\n\n```typescript\nconst navLinks = useMemo(() => [\n  { id: 'home', label: t.nav.home },\n  // ...\n], [t.nav])\n\nuseEffect(() => {\n  // ...\n}, [navLinks]) // Include dependency\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/about-section.tsx:1",
+      "issue": "Unnecessary client component - can be Server Component",
+      "explanation": "AboutSection is marked as client component but only uses useLanguage hook for translations. This can be converted to Server Component with proper i18n handling, reducing bundle size.",
+      "solution": "Convert to Server Component:\n\n```typescript\n// Use cookies or headers to get language\nimport { cookies } from 'next/headers'\nimport { translations } from '@/lib/translations'\n\nexport default async function AboutSection() {\n  const cookieStore = await cookies()\n  const lang = (cookieStore.get('language')?.value || 'en') as Language\n  const t = translations[lang]\n  \n  return (\n    <section id=\"about\" className=\"...\">\n      {/* Use t directly */}\n    </section>\n  )\n}\n```",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/services-section.tsx:1",
+      "issue": "Unnecessary client component - can be Server Component",
+      "explanation": "ServicesSection only uses useLanguage hook and can be converted to Server Component, reducing JavaScript bundle size.",
+      "solution": "Same as AboutSection - convert to Server Component using cookies/headers for language detection.",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/philosophy-section.tsx:1",
+      "issue": "Unnecessary client component - can be Server Component",
+      "explanation": "PhilosophySection only uses useLanguage hook and can be Server Component.",
+      "solution": "Convert to Server Component (see AboutSection solution).",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/accreditations-section.tsx:1",
+      "issue": "Unnecessary client component - can be Server Component",
+      "explanation": "AccreditationsSection only uses useLanguage hook and can be Server Component.",
+      "solution": "Convert to Server Component (see AboutSection solution).",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/team-section.tsx:1",
+      "issue": "Unnecessary client component - can be Server Component",
+      "explanation": "TeamSection only uses useLanguage hook and can be Server Component.",
+      "solution": "Convert to Server Component (see AboutSection solution).",
+      "category": "Performance Anti-Patterns"
+    },
+    {
+      "severity": "low",
+      "file": "components/footer.tsx:38-44",
+      "issue": "Using anchor tags instead of Next.js Link component",
+      "explanation": "Footer navigation uses `<a href=\"#...\">` instead of Next.js `<Link>` component. While hash links work, using Link provides better prefetching and navigation optimization.",
+      "solution": "Use Next.js Link:\n\n```typescript\nimport Link from 'next/link'\n\n<Link\n  href={`#${link.id}`}\n  className=\"text-start text-sm text-muted-foreground transition-colors hover:text-gold\"\n  scroll={true}\n>\n  {link.label}\n</Link>\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "low",
+      "file": "components/sticky-header.tsx:64-77",
+      "issue": "Manual scroll implementation instead of using Next.js Link scroll",
+      "explanation": "Custom scrollToSection function manually handles scrolling. Next.js Link component has built-in smooth scroll support that's more optimized.",
+      "solution": "Use Next.js Link with scroll behavior:\n\n```typescript\nimport Link from 'next/link'\n\n<Link href={`#${link.id}`} scroll={true}>\n  {link.label}\n</Link>\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/hero-section.tsx:9-11",
+      "issue": "Manual scroll implementation instead of Link component",
+      "explanation": "scrollToContact function manually scrolls instead of using Next.js Link's built-in scroll behavior.",
+      "solution": "Use Link component:\n\n```typescript\nimport Link from 'next/link'\n\n<Link href=\"#contact\" scroll={true}>\n  <Button>{t.hero.cta}</Button>\n</Link>\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "low",
+      "file": "app/layout.tsx",
+      "issue": "Missing Partial Prerendering (PPR) configuration",
+      "explanation": "Next.js 15 supports Partial Prerendering for optimal performance, but it's not configured. PPR allows static shell with dynamic islands for better performance.",
+      "solution": "Enable PPR:\n\n```typescript\n// next.config.mjs\nexport const experimental = {\n  ppr: true,\n}\n\n// Then use Suspense boundaries around dynamic content\n```",
+      "category": "Next.js 15.2.4 Best Practice Violations"
+    },
+    {
+      "severity": "low",
+      "file": "components/sticky-header.tsx:83-88",
+      "issue": "Backdrop overlay has aria-hidden but no proper focus trap",
+      "explanation": "Mobile menu backdrop has aria-hidden but doesn't trap focus when menu is open, creating accessibility issues for keyboard navigation.",
+      "solution": "Add focus trap:\n\n```typescript\nimport { useEffect, useRef } from 'react'\n\nuseEffect(() => {\n  if (!isMobileMenuOpen) return\n  \n  const firstFocusable = menuRef.current?.querySelector('button')\n  const lastFocusable = menuRef.current?.querySelector('button:last-child')\n  \n  const handleTab = (e: KeyboardEvent) => {\n    if (e.key !== 'Tab') return\n    if (e.shiftKey && document.activeElement === firstFocusable) {\n      e.preventDefault()\n      lastFocusable?.focus()\n    } else if (!e.shiftKey && document.activeElement === lastFocusable) {\n      e.preventDefault()\n      firstFocusable?.focus()\n    }\n  }\n  \n  document.addEventListener('keydown', handleTab)\n  return () => document.removeEventListener('keydown', handleTab)\n}, [isMobileMenuOpen])\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "low",
+      "file": "components/sections/contact-section.tsx",
+      "issue": "Form lacks client-side validation feedback",
+      "explanation": "Form has HTML5 validation (required attributes) but no visual feedback or custom validation messages. Users may not understand why form submission fails.",
+      "solution": "Add Zod validation with react-hook-form:\n\n```typescript\nimport { useForm } from 'react-hook-form'\nimport { zodResolver } from '@hookform/resolvers/zod'\nimport { z } from 'zod'\n\nconst schema = z.object({\n  name: z.string().min(2, 'Name must be at least 2 characters'),\n  email: z.string().email('Invalid email address'),\n  phone: z.string().regex(/^\\+?[1-9]\\d{1,14}$/, 'Invalid phone number'),\n  message: z.string().min(10, 'Message must be at least 10 characters'),\n})\n\nconst { register, handleSubmit, formState: { errors } } = useForm({\n  resolver: zodResolver(schema),\n})\n```",
+      "category": "React 19 & TypeScript Quality Issues"
+    },
+    {
+      "severity": "low",
+      "file": "tsconfig.json:5",
+      "issue": "TypeScript target is ES6 instead of ES2022 or higher",
+      "explanation": "Target ES6 is outdated. Modern browsers support ES2022+, and Next.js 15 works best with modern targets for better tree-shaking and performance.",
+      "solution": "Update target:\n\n```json\n{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"lib\": [\"dom\", \"dom.iterable\", \"esnext\"],\n    // ... rest\n  }\n}\n```",
+      "category": "Architectural & Maintainability Concerns"
+    }
+  ],
+  "summary": {
+    "critical": 2,
+    "high": 6,
+    "medium": 10,
+    "low": 10,
+    "recommendations": [
+      "Immediately fix image optimization and build error suppression (critical issues)",
+      "Convert unnecessary client components to Server Components to reduce bundle size",
+      "Implement proper form submission with Server Actions and error handling",
+      "Add error boundaries and loading states for better UX",
+      "Configure Turbopack and Partial Prerendering for optimal performance",
+      "Fix TypeScript types and add proper type safety throughout",
+      "Implement comprehensive metadata for SEO and social sharing",
+      "Add proper accessibility features (focus traps, ARIA labels)",
+      "Consider implementing i18n routing with Next.js 15 middleware for better language handling"
+    ],
+    "performanceBudget": {
+      "bundleSize": "Target: < 200KB initial JS bundle (currently likely > 300KB due to all client components)",
+      "lcp": "Target: < 2.5s (currently impacted by unoptimized images)",
+      "fid": "Target: < 100ms (currently good but can be improved with Server Components)",
+      "cls": "Target: < 0.1 (currently unknown, needs measurement)"
+    }
+  }
+}
+

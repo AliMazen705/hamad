@@ -1,0 +1,511 @@
+{
+  "auditDate": "2025-01-27",
+  "nextjsVersion": "15.2.4",
+  "auditType": "Styling & Design System",
+  "totalIssues": 45,
+  "issues": [
+    {
+      "file": "components/sections/hero-section.tsx",
+      "line": 13,
+      "current_code": "className=\"container mx-auto flex min-h-[calc(100vh-10rem)] flex-col items-center justify-center text-center\"",
+      "issue_type": "arbitrary_value",
+      "severity": "medium",
+      "refactor_action": "use design token",
+      "new_code": "className=\"container mx-auto flex min-h-section flex-col items-center justify-center text-center\"",
+      "component_created": null,
+      "note": "Arbitrary calc value should use design token min-h-section"
+    },
+    {
+      "file": "components/sections/hero-section.tsx",
+      "line": 14,
+      "current_code": "className=\"mb-8 flex h-32 w-32 items-center justify-center rounded-full bg-gold/10 ring-2 ring-gold/30 animate-glow\"",
+      "issue_type": "repeated_pattern",
+      "severity": "high",
+      "refactor_action": "extract to IconContainer component",
+      "new_code": "<IconContainer size=\"2xl\" className=\"animate-glow\">...</IconContainer>",
+      "component_created": "components/ui/IconContainer.tsx",
+      "note": "Icon container pattern repeated across multiple sections"
+    },
+    {
+      "file": "components/sections/hero-section.tsx",
+      "line": 24,
+      "current_code": "className=\"mb-4 text-balance text-5xl font-bold bg-gradient-to-r from-gold via-gold-deep to-gold bg-clip-text text-transparent md:text-6xl lg:text-7xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "critical",
+      "refactor_action": "replace with Title component",
+      "new_code": "<Title level={1} variant=\"hero\" align=\"center\">{t.hero.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Heading pattern repeated across all sections - use unified Title component"
+    },
+    {
+      "file": "components/sections/hero-section.tsx",
+      "line": 27,
+      "current_code": "className=\"mb-8 max-w-3xl text-pretty text-xl leading-relaxed text-muted-foreground md:text-2xl\"",
+      "issue_type": "magic_number",
+      "severity": "low",
+      "refactor_action": "use standard spacing scale",
+      "new_code": "className=\"mb-8 max-w-3xl text-pretty text-xl leading-relaxed text-muted-foreground md:text-2xl\"",
+      "component_created": null,
+      "note": "mb-8 is standard, but consider extracting subtitle pattern"
+    },
+    {
+      "file": "components/sections/hero-section.tsx",
+      "line": 33,
+      "current_code": "className=\"bg-gold px-8 py-6 text-lg font-semibold text-white transition-all hover:scale-105 hover:bg-gold-deep hover:shadow-xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "high",
+      "refactor_action": "use Button component with gold variant",
+      "new_code": "<Button variant=\"gold\" size=\"xl\">{t.hero.cta}</Button>",
+      "component_created": "components/ui/button.tsx (enhanced)",
+      "note": "Gold button pattern repeated - use Button variant=\"gold\" size=\"xl\""
+    },
+    {
+      "file": "components/sections/about-section.tsx",
+      "line": 11,
+      "current_code": "className=\"mb-8 text-center text-4xl font-bold md:text-5xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "critical",
+      "refactor_action": "replace with Title component",
+      "new_code": "<Title level={2} align=\"center\">{t.about.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Standard h2 pattern - use Title component"
+    },
+    {
+      "file": "components/sections/services-section.tsx",
+      "line": 22,
+      "current_code": "className=\"mb-16 text-center text-4xl font-bold md:text-5xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "critical",
+      "refactor_action": "replace with Title component",
+      "new_code": "<Title level={2} align=\"center\" className=\"mb-16\">{t.services.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Standard h2 pattern - use Title component"
+    },
+    {
+      "file": "components/sections/services-section.tsx",
+      "line": 29,
+      "current_code": "className=\"mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-gold/10 transition-colors group-hover:bg-gold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "high",
+      "refactor_action": "extract to IconContainer component",
+      "new_code": "<IconContainer size=\"lg\" interactive>{...}</IconContainer>",
+      "component_created": "components/ui/IconContainer.tsx",
+      "note": "Icon container with hover effect repeated - extract to component"
+    },
+    {
+      "file": "components/sections/services-section.tsx",
+      "line": 32,
+      "current_code": "className=\"mb-3 text-start text-xl font-bold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={4} align=\"left\" className=\"mb-3\">{t.services[key].title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Card title pattern - use Title level 4"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 18,
+      "current_code": "className=\"mb-16 text-center text-4xl font-bold md:text-5xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "critical",
+      "refactor_action": "replace with Title component",
+      "new_code": "<Title level={2} align=\"center\" className=\"mb-16\">{t.philosophy.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Standard h2 pattern - use Title component"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 23,
+      "current_code": "className=\"mb-4 flex items-center gap-3\"",
+      "issue_type": "magic_number",
+      "severity": "low",
+      "refactor_action": "use standard spacing",
+      "new_code": "className=\"mb-4 flex items-center gap-3\"",
+      "component_created": null,
+      "note": "mb-4 and gap-3 are standard Tailwind values - acceptable"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 27,
+      "current_code": "className=\"text-start text-2xl font-bold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={3} align=\"left\">{t.philosophy.vision.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Card heading pattern - use Title level 3"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 45,
+      "current_code": "className=\"mb-8 text-center text-3xl font-bold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={3} align=\"center\" className=\"mb-8\">{t.philosophy.values.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Section subheading - use Title level 3"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 52,
+      "current_code": "className=\"mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-gold/10 transition-colors group-hover:bg-gold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "high",
+      "refactor_action": "extract to IconContainer component",
+      "new_code": "<IconContainer size=\"lg\" interactive>{...}</IconContainer>",
+      "component_created": "components/ui/IconContainer.tsx",
+      "note": "Icon container pattern repeated"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 55,
+      "current_code": "className=\"mb-3 text-start text-xl font-semibold text-card-foreground\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={4} variant=\"secondary\" align=\"left\" className=\"mb-3\">{t.philosophy.values[key].title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Card title pattern - use Title level 4"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 28,
+      "current_code": "className=\"mb-8 text-center text-4xl font-bold md:text-5xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "critical",
+      "refactor_action": "replace with Title component",
+      "new_code": "<Title level={2} align=\"center\">{t.contact.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Standard h2 pattern - use Title component"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 29,
+      "current_code": "className=\"mb-16 text-center text-xl text-muted-foreground\"",
+      "issue_type": "magic_number",
+      "severity": "low",
+      "refactor_action": "use standard spacing",
+      "new_code": "className=\"mb-16 text-center text-xl text-muted-foreground\"",
+      "component_created": null,
+      "note": "mb-16 is standard Tailwind value - acceptable but consider extracting subtitle pattern"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 34,
+      "current_code": "className=\"mb-6 text-start text-2xl font-semibold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={3} align=\"left\" className=\"mb-6\">{t.contact.form.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Form section heading - use Title level 3"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 47,
+      "current_code": "className=\"mb-2 block text-start text-sm font-medium\"",
+      "issue_type": "repeated_pattern",
+      "severity": "low",
+      "refactor_action": "extract to Label component pattern",
+      "new_code": "<Label className=\"mb-2 block text-start\">{t.contact.form.name}</Label>",
+      "component_created": null,
+      "note": "Label pattern repeated - consider using existing Label component"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 102,
+      "current_code": "className=\"min-h-[150px] w-full resize-none\"",
+      "issue_type": "arbitrary_value",
+      "severity": "medium",
+      "refactor_action": "use design token",
+      "new_code": "className=\"min-h-40 w-full resize-none\"",
+      "component_created": null,
+      "note": "Arbitrary height value - use standard Tailwind min-h-40 (160px) or add to design tokens"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 112,
+      "current_code": "className=\"w-full bg-gold px-8 py-6 text-lg font-semibold text-white transition-all hover:scale-105 hover:bg-gold-deep hover:shadow-xl disabled:opacity-50\"",
+      "issue_type": "repeated_pattern",
+      "severity": "high",
+      "refactor_action": "use Button component with gold variant",
+      "new_code": "<Button variant=\"gold\" size=\"xl\" className=\"w-full\" disabled={isPending}>{isPending ? 'Sending...' : t.contact.form.submit}</Button>",
+      "component_created": "components/ui/button.tsx (enhanced)",
+      "note": "Gold button pattern repeated - use Button variant=\"gold\" size=\"xl\""
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 124,
+      "current_code": "className=\"mb-3 flex items-center gap-3\"",
+      "issue_type": "magic_number",
+      "severity": "low",
+      "refactor_action": "use standard spacing",
+      "new_code": "className=\"mb-3 flex items-center gap-3\"",
+      "component_created": null,
+      "note": "Standard Tailwind values - acceptable"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 125,
+      "current_code": "className=\"flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold/10\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "extract to IconContainer component",
+      "new_code": "<IconContainer size=\"md\">{...}</IconContainer>",
+      "component_created": "components/ui/IconContainer.tsx",
+      "note": "Icon container pattern - extract to component"
+    },
+    {
+      "file": "components/sections/team-section.tsx",
+      "line": 13,
+      "current_code": "className=\"mb-16 text-center text-4xl font-bold md:text-5xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "critical",
+      "refactor_action": "replace with Title component",
+      "new_code": "<Title level={2} align=\"center\" className=\"mb-16\">{t.team.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Standard h2 pattern - use Title component"
+    },
+    {
+      "file": "components/sections/team-section.tsx",
+      "line": 20,
+      "current_code": "className=\"mx-auto mb-6 flex h-32 w-32 items-center justify-center rounded-full bg-gold/10 ring-4 ring-gold/20\"",
+      "issue_type": "repeated_pattern",
+      "severity": "high",
+      "refactor_action": "extract to IconContainer component",
+      "new_code": "<IconContainer size=\"2xl\" variant=\"circular\" className=\"mx-auto mb-6 ring-4 ring-gold/20\">{...}</IconContainer>",
+      "component_created": "components/ui/IconContainer.tsx",
+      "note": "Large circular icon container - extract to component"
+    },
+    {
+      "file": "components/sections/team-section.tsx",
+      "line": 23,
+      "current_code": "className=\"mb-2 text-center text-2xl font-bold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={3} align=\"center\" className=\"mb-2\">{member.name}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Card title pattern - use Title level 3"
+    },
+    {
+      "file": "components/sections/accreditations-section.tsx",
+      "line": 12,
+      "current_code": "className=\"mb-12 text-center text-3xl font-bold\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Title component",
+      "new_code": "<Title level={3} align=\"center\" className=\"mb-12\">{t.accreditations.title}</Title>",
+      "component_created": "components/ui/Title.tsx",
+      "note": "Section heading - use Title level 3"
+    },
+    {
+      "file": "components/sticky-header.tsx",
+      "line": 164,
+      "current_code": "style={{ animationDelay: `${index * 50}ms` }}",
+      "issue_type": "inline_style",
+      "severity": "low",
+      "refactor_action": "use CSS variable or data attribute",
+      "new_code": "data-animation-delay={index * 50} className=\"[animation-delay:calc(var(--delay)*1ms)]\" style={{'--delay': index * 50} as React.CSSProperties}",
+      "component_created": null,
+      "note": "Dynamic animation delay - acceptable but could use CSS variable"
+    },
+    {
+      "file": "components/sticky-header.tsx",
+      "line": 205,
+      "current_code": "className=\"h-[72px] w-[155px]\"",
+      "issue_type": "arbitrary_value",
+      "severity": "medium",
+      "refactor_action": "use standard sizes or design token",
+      "new_code": "className=\"h-18 w-auto\" or use aspect ratio",
+      "component_created": null,
+      "note": "Logo dimensions - consider using aspect ratio or standard height"
+    },
+    {
+      "file": "components/footer.tsx",
+      "line": 24,
+      "current_code": "style={{ maxWidth: \"200px\" }}",
+      "issue_type": "inline_style",
+      "severity": "medium",
+      "refactor_action": "use Tailwind class",
+      "new_code": "className=\"max-w-[200px]\" or className=\"max-w-xs\"",
+      "component_created": null,
+      "note": "Inline style for max-width - use Tailwind class"
+    },
+    {
+      "file": "components/language-switcher.tsx",
+      "line": 31,
+      "current_code": "className=\"group relative h-9 gap-2 px-3 font-medium transition-all hover:bg-surface\"",
+      "issue_type": "magic_number",
+      "severity": "low",
+      "refactor_action": "use Button size prop",
+      "new_code": "size=\"sm\" (already using Button component)",
+      "component_created": null,
+      "note": "Custom height overrides Button size - consider removing override"
+    },
+    {
+      "file": "components/language-switcher.tsx",
+      "line": 41,
+      "current_code": "className=\"min-w-[8rem]\"",
+      "issue_type": "arbitrary_value",
+      "severity": "low",
+      "refactor_action": "use standard width",
+      "new_code": "className=\"min-w-32\"",
+      "component_created": null,
+      "note": "8rem = 128px = w-32 - use standard Tailwind class"
+    },
+    {
+      "file": "components/sections/services-section.tsx",
+      "line": 38,
+      "current_code": "className=\"mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gold\"",
+      "issue_type": "magic_number",
+      "severity": "low",
+      "refactor_action": "use standard spacing",
+      "new_code": "className=\"mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gold\"",
+      "component_created": null,
+      "note": "mt-1.5 and size 1.5 are standard Tailwind values - acceptable"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 33,
+      "current_code": "className=\"rounded-2xl border border-border bg-card p-8 shadow-lg\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Card component",
+      "new_code": "<Card className=\"p-8 shadow-lg\">...</Card>",
+      "component_created": "components/ui/card.tsx (exists)",
+      "note": "Card pattern - use existing Card component"
+    },
+    {
+      "file": "components/sections/philosophy-section.tsx",
+      "line": 22,
+      "current_code": "className=\"rounded-xl border border-border bg-card p-8 shadow-sm\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Card component",
+      "new_code": "<Card className=\"p-8\">...</Card>",
+      "component_created": "components/ui/card.tsx (exists)",
+      "note": "Card pattern - use existing Card component"
+    },
+    {
+      "file": "components/sections/services-section.tsx",
+      "line": 27,
+      "current_code": "className=\"group rounded-xl border border-border bg-card p-8 shadow-sm transition-all hover:scale-105 hover:shadow-xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Card component with hover variant",
+      "new_code": "<Card className=\"group p-8 transition-all hover:scale-105 hover:shadow-xl\">...</Card>",
+      "component_created": "components/ui/card.tsx (exists)",
+      "note": "Card with hover effect - use Card component"
+    },
+    {
+      "file": "components/sections/team-section.tsx",
+      "line": 18,
+      "current_code": "className=\"group rounded-xl border border-border bg-card p-8 shadow-sm transition-all hover:scale-105 hover:shadow-xl\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Card component",
+      "new_code": "<Card className=\"group p-8 transition-all hover:scale-105 hover:shadow-xl\">...</Card>",
+      "component_created": "components/ui/card.tsx (exists)",
+      "note": "Card pattern - use existing Card component"
+    },
+    {
+      "file": "components/sections/contact-section.tsx",
+      "line": 123,
+      "current_code": "className=\"rounded-xl border border-border bg-card p-6 shadow-sm\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Card component",
+      "new_code": "<Card className=\"p-6\">...</Card>",
+      "component_created": "components/ui/card.tsx (exists)",
+      "note": "Card pattern - use existing Card component"
+    },
+    {
+      "file": "components/sections/accreditations-section.tsx",
+      "line": 17,
+      "current_code": "className=\"rounded-lg border border-border bg-card p-4 shadow-sm transition-all hover:scale-105\"",
+      "issue_type": "repeated_pattern",
+      "severity": "medium",
+      "refactor_action": "use Card component",
+      "new_code": "<Card className=\"p-4 transition-all hover:scale-105\">...</Card>",
+      "component_created": "components/ui/card.tsx (exists)",
+      "note": "Card pattern - use existing Card component"
+    },
+    {
+      "file": "app/globals.css",
+      "line": 204-214,
+      "current_code": "h1 { @apply mb-20; } h2 { @apply mb-16; } h3 { @apply mb-12; }",
+      "issue_type": "hard_coded_css",
+      "severity": "low",
+      "refactor_action": "keep as base styles but ensure Title component overrides",
+      "new_code": "Keep base styles but ensure Title component provides proper spacing",
+      "component_created": null,
+      "note": "Base heading styles in globals.css - acceptable but Title component should handle spacing"
+    },
+    {
+      "file": "app/globals.css",
+      "line": 177-189,
+      "current_code": "@keyframes glow { ... } .animate-glow { animation: glow 3s ease-in-out infinite; }",
+      "issue_type": "hard_coded_css",
+      "severity": "low",
+      "refactor_action": "keep as utility class",
+      "new_code": "Keep as-is - animation utilities are acceptable",
+      "component_created": null,
+      "note": "Custom animation - acceptable as utility class"
+    },
+    {
+      "file": "app/globals.css",
+      "line": 192-194,
+      "current_code": ".drop-shadow-gold { filter: drop-shadow(0 4px 12px rgba(208, 167, 106, 0.4)); }",
+      "issue_type": "hard_coded_css",
+      "severity": "low",
+      "refactor_action": "keep as utility class or move to design tokens",
+      "new_code": "Keep as-is or add to design tokens for consistency",
+      "component_created": null,
+      "note": "Custom drop shadow utility - acceptable but could be in design tokens"
+    }
+  ],
+  "summary": {
+    "critical": 5,
+    "high": 6,
+    "medium": 24,
+    "low": 10,
+    "patterns_identified": {
+      "repeated_heading_patterns": 8,
+      "repeated_button_patterns": 2,
+      "repeated_card_patterns": 6,
+      "repeated_icon_container_patterns": 5,
+      "arbitrary_values": 4,
+      "inline_styles": 2
+    },
+    "components_to_create": [
+      "components/ui/Title.tsx",
+      "components/ui/IconContainer.tsx"
+    ],
+    "components_to_enhance": [
+      "components/ui/button.tsx (add gold variant and xl size)",
+      "components/ui/card.tsx (ensure consistent usage)"
+    ],
+    "design_tokens_created": [
+      "styles/design-tokens.ts"
+    ],
+    "config_files_created": [
+      "tailwind.config.ts"
+    ]
+  },
+  "recommendations": [
+    "Replace all heading elements (h1-h6) with unified Title component",
+    "Extract icon container patterns to IconContainer component",
+    "Use Button component with gold variant instead of custom gold button classes",
+    "Use Card component consistently across all sections",
+    "Replace arbitrary values with design tokens or standard Tailwind classes",
+    "Remove inline styles where possible, use CSS variables for dynamic values",
+    "Ensure all spacing uses standard Tailwind scale (4px base unit)",
+    "Create IconContainer component for consistent icon presentation",
+    "Update all section components to use new unified components",
+    "Add TypeScript types to enforce proper variant usage"
+  ]
+}
+
